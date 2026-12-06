@@ -17,15 +17,34 @@ public static class DatabaseExtensions
         return services;
     }
 
-    public static async Task ApplyDevelopmentMigrationsAsync(this WebApplication app)
+    public static async Task ApplyMigrationsAsync(this WebApplication app)
     {
-        if (!app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+        if (app.Environment.IsEnvironment("Testing"))
         {
             return;
         }
 
+        var runMigrations = app.Environment.IsDevelopment() ||
+            string.Equals(app.Configuration["RUN_MIGRATIONS"], "true", StringComparison.OrdinalIgnoreCase);
+        if (!runMigrations)
+        {
+            return;
+        }
+
+        var logger = app.Services.GetRequiredService<ILogger<DatabaseExtensions>>();
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.Database.MigrateAsync();
+
+        logger.LogInformation("Applying migrations");
+        try
+        {
+            await db.Database.MigrateAsync();
+            logger.LogInformation("Migrations applied");
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to apply migrations");
+            throw;
+        }
     }
 }

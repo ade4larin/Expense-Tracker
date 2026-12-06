@@ -122,7 +122,21 @@ The committed settings files contain only a `CHANGE_ME` placeholder. For a deplo
 $env:ConnectionStrings__Default = "Host=localhost;Port=5432;Database=expensetracker;Username=postgres;Password=YOUR_DEPLOYED_PASSWORD"
 ```
 
-Application startup fails with a clear configuration error when the `Default` connection string is absent. In Development, pending EF migrations are applied during startup. The test environment skips PostgreSQL registration and startup migrations.
+Application startup fails with a clear configuration error when the `Default` connection string is absent. In Development, pending EF migrations are applied automatically at startup. Other environments apply migrations only when the `RUN_MIGRATIONS` configuration value is exactly `true` (case-insensitive); otherwise, startup leaves the schema unchanged. The test environment always skips migrations.
+
+To opt into migration-on-startup outside Development, set this environment variable:
+
+```powershell
+$env:RUN_MIGRATIONS = "true"
+```
+
+Migration start and completion are logged. If migration fails, the exception is logged and rethrown so the application fails visibly.
+
+## Railway Deployment
+
+Set `ConnectionStrings__Default` in the Railway service variables to the PostgreSQL connection string, using Railway's PostgreSQL connection details. Set `RUN_MIGRATIONS=true` to apply pending EF Core migrations when the service starts; omit it or set it to `false` to disable startup migrations. The flag is case-insensitive. Development continues to apply migrations automatically, while tests always skip migration startup.
+
+Keep credentials in Railway's environment variables or secret management; do not commit a production connection string.
 
 ## Data Model
 

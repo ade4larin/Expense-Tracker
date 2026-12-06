@@ -11,7 +11,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
 }
 
 var app = builder.Build();
-await app.ApplyDevelopmentMigrationsAsync();
+await app.ApplyMigrationsAsync();
 
 app.UseExceptionHandler(errorApp =>
 {
