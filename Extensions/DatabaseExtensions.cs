@@ -31,7 +31,8 @@ public static class DatabaseExtensions
             return;
         }
 
-        var logger = app.Services.GetRequiredService<ILogger<DatabaseExtensions>>();
+        var loggerFactory = app.Services.GetRequiredService<ILoggerFactory>();
+        var logger = loggerFactory.CreateLogger(nameof(DatabaseExtensions));
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
