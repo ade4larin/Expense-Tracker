@@ -42,6 +42,7 @@ app.MapCategoryEndpoints();
 app.MapBudgetEndpoints();
 app.MapSavingsGoalEndpoints();
 app.MapAccountEndpoints();
+app.MapDiagnosticsEndpoints();
 
 app.Run();
 
