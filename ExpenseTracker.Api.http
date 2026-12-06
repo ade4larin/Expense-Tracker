@@ -1,0 +1,41 @@
+@ExpenseTracker.Api_HostAddress = http://localhost:5074
+@categoryId = 1
+@accountId = 1
+
+POST {{ExpenseTracker.Api_HostAddress}}/categories
+Content-Type: application/json
+
+{
+  "name": "Groceries"
+}
+
+###
+
+POST {{ExpenseTracker.Api_HostAddress}}/accounts
+Content-Type: application/json
+
+{
+  "name": "Everyday",
+  "type": "Bank"
+}
+
+###
+
+POST {{ExpenseTracker.Api_HostAddress}}/transactions
+Content-Type: application/json
+
+{
+  "amount": 42.50,
+  "type": "Expense",
+  "isPaid": true,
+  "date": "2026-12-01",
+  "categoryId": {{categoryId}},
+  "accountId": {{accountId}}
+}
+
+###
+
+GET {{ExpenseTracker.Api_HostAddress}}/transactions
+Accept: application/json
+
+###
